@@ -23,11 +23,11 @@ class CountryDetail {
     required this.timezones,
   });
 
-  /// ADD THIS: Factory to convert Summary to Detail for immediate navigation
+  /// AFactory to convert Summary to Detail for immediate navigation
   factory CountryDetail.fromSummary(CountrySummary summary) {
     return CountryDetail(
       name: summary.name,
-      officialName: "", // Will be updated by full API call
+      officialName: "", 
       flag: summary.flagUrl,
       capital: "Loading...", 
       region: "Loading...",
@@ -43,7 +43,6 @@ class CountryDetail {
       name: json["name"]["common"] ?? "",
       officialName: json["name"]["official"] ?? "",
       flag: json["flags"]["png"] ?? "",
-      // User Story 3: display the first element of capital array
       capital: (json["capital"] != null && json["capital"].isNotEmpty)
           ? json["capital"][0]
           : "Unknown",
@@ -57,6 +56,6 @@ class CountryDetail {
 
   String populationInMillions() {
     double million = population / 1000000;
-    return "${million.toStringAsFixed(1)} M"; // Matches "47.1M" requirement
+    return "${million.toStringAsFixed(1)} M"; // Matches "to million format" 
   }
 }

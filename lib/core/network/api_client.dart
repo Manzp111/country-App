@@ -5,10 +5,10 @@ class ApiClient {
   final Dio _dio;
 
   ApiClient(this._dio, {required CacheStore cacheStore}) {
-    // 1. Define Caching Options
+    //  Caching 
     final cacheOptions = CacheOptions(
       store: cacheStore,
-      policy: CachePolicy.refreshForceCache, // Tries network, falls back to cache
+      policy: CachePolicy.refreshForceCache, // Tries network
       hitCacheOnErrorExcept: [401, 403], // Use cache if network fails (Offline mode)
       maxStale: const Duration(days: 7), // Data stays in cache for 7 days
       priority: CachePriority.normal,
@@ -16,17 +16,16 @@ class ApiClient {
       allowPostMethod: false,
     );
 
-    // 2. Configure Dio Base Options
+    // Configure Dio Base Options
     _dio.options = BaseOptions(
       baseUrl: 'https://restcountries.com/v3.1/',
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
     );
 
-    // 3. Add the Cache Interceptor
+    // Add the Cache Interceptor
     _dio.interceptors.add(DioCacheInterceptor(options: cacheOptions));
     
-    // Optional: Add a logger to see cache hits in debug console
     _dio.interceptors.add(LogInterceptor(responseBody: false));
   }
 

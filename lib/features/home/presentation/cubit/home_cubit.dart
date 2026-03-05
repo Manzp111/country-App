@@ -15,11 +15,10 @@ class HomeCubit extends Cubit<HomeState> {
 
   HomeCubit(this.repository) : super(HomeInitial());
 
-  /// 1. Initial Fetch (Fills the first 50 of the 923px content area)
+  /// Initial Fetch
   Future<void> fetchCountries() async {
     emit(HomeLoading());
     try {
-      // In your repository, ensure your JWT is added to the header
       _allCountries = await repository.fetchCountries();
       
       final displayed = _allCountries.take(_currentLimit).toList();
@@ -33,11 +32,10 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  /// 2. Search Logic (Connected to your 76px Search Widget)
+  ///  Search 
   void searchCountries(String query) {
     _currentQuery = query.toLowerCase();
     
-    // If we are already in Loaded state, show searching status
     if (state is HomeLoaded) {
       emit((state as HomeLoaded).copyWith(isSearching: true));
     }
@@ -46,7 +44,7 @@ class HomeCubit extends Cubit<HomeState> {
       return c.name.toLowerCase().contains(_currentQuery);
     }).toList();
 
-    // Reset limit on search to show relevant results first
+    //  show relevant results first
     final displayed = filtered.take(50).toList();
 
     emit(HomeLoaded(
@@ -56,16 +54,14 @@ class HomeCubit extends Cubit<HomeState> {
     ));
   }
 
-  /// 3. Load More Logic (Triggered at the end of the 80px row list)
+  ///  Load More Logic 
   void loadMore() async {
     if (state is! HomeLoaded) return;
     
     final currentState = state as HomeLoaded;
     
-    // Show loading indicator at the bottom of the list
     emit(currentState.copyWith(isLoadingMore: true));
 
-    // Simulate a small delay for smoother UX if needed, or just increment
     await Future.delayed(const Duration(milliseconds: 300));
     
     _currentLimit += 50;
@@ -84,7 +80,7 @@ class HomeCubit extends Cubit<HomeState> {
     ));
   }
 
-  /// 4. Favorite Logic (Connected to the Right-side Icon in the 80px row)
+  ///  Favorite Logic 
   void toggleFavorite(CountrySummary country) {
     if (state is! HomeLoaded) return;
 

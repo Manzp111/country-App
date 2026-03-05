@@ -4,7 +4,7 @@ class CountrySummary extends Equatable {
   final String name;
   final String flagUrl;
   final int population;
-  final String cca2; // Unique identifier for Step 2 fetching
+  final String cca2; // Unique identifier for fetching
 
   const CountrySummary({
     required this.name,

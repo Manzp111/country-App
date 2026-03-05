@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 class CountryImage extends StatelessWidget {
   final String flag;
-  final String cca2; // Bonus: unique ID for Hero animation tag
+  final String cca2; // unique ID for Hero animation tag
 
   const CountryImage({
     super.key,
     required this.flag,
-    required this.cca2, // Bonus: unique identifier passed from list
+    required this.cca2, //  unique identifier passed from list
   });
 
   @override
@@ -18,7 +18,7 @@ class CountryImage extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
       ),
-      // Bonus Challenge: Implement Hero Animation
+      //  Implement Hero Animation
       // Ensure the tag matches exactly with the tag in your CountryListView
       child: Hero(
         tag: 'flag-$cca2', // Unique identifier used as the Hero tag

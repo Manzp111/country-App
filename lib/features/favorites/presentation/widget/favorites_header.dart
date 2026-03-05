@@ -40,7 +40,7 @@ class FavoritesHeader extends StatelessWidget {
 
           // The "More" icon on the right
           const SizedBox(
-            width: 48, // Matches your padding-right: 48px logic
+            width: 48, 
             child: Align(
               alignment: Alignment.centerRight,
               child: Icon(

@@ -45,7 +45,7 @@ class CountryDetailScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          /// COUNTRY IMAGE (High-quality flag + Hero animation)
+                          /// COUNTRY IMAGE 
                           CountryImage(
                             flag: displayCountry.flag,
                             cca2: cca2,

@@ -9,7 +9,7 @@ class FavoritesRepository {
   FavoritesRepository(this._prefs);
 
   /// Saves the entire list of favorite countries to local storage
-  /// Requirement: Local Storage Persistence (User Story 4)
+  /// Requirement: Local Storage Persistence 
   Future<void> saveFavorites(List<CountrySummary> favorites) async {
     try {
       // Convert the list of objects into a list of JSON strings
@@ -19,7 +19,7 @@ class FavoritesRepository {
 
       await _prefs.setStringList(_storageKey, encodedList);
     } catch (e) {
-      // Clean Architecture: Repositories handle data exceptions
+      //  handle data exceptions
       throw Exception("Failed to persist favorites locally: $e");
     }
   }

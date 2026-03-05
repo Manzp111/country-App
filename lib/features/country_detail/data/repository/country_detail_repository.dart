@@ -6,7 +6,7 @@ class CountryDetailRepository {
 
   CountryDetailRepository(this._apiClient);
 
-  /// Step 2: Fetch Full Data for Detail Screen
+  ///  Fetch Full Data for Detail Screen
   Future<CountryDetail> getCountryByCode(String code) async {
     final response = await _apiClient.get(
       "alpha/$code",

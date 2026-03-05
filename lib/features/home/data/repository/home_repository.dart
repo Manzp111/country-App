@@ -6,7 +6,7 @@ class HomeRepository {
 
   HomeRepository(this._apiClient);
 
-  /// Step 1: Fetch Minimal Data for Lists
+  /// Fetch  Data for Lists
   Future<List<CountrySummary>> fetchCountries() async {
     final response = await _apiClient.get(
       'all', 

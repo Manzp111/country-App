@@ -19,7 +19,7 @@ class Debouncer {
     _timer = Timer(Duration(milliseconds: milliseconds), action);
   }
 
-  /// Manually cancel the debouncer if the view is disposed.
+  /// cancel the debouncer if the view is disposed.
   void dispose() {
     _timer?.cancel();
   }

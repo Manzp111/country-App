@@ -46,8 +46,8 @@ class FavoritesScreen extends StatelessWidget {
                     // before showing that bottom button/spinner.
                     return CountryListView(
                       countries: state.favoriteCountries,
-                      isLoadingMore: false, // This should hide the "More" button
-                      onLoadMore: () {},    // Do nothing on favorites
+                      isLoadingMore: false, //  hide the "More" button
+                      onLoadMore: () {},    
                     );
                   }
                   

@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../data/repository/favorites_repository.dart';
 import '../../../home/data/models/country_summary.dart';
 
-// 1. STATES
+// STATES
 abstract class FavoritesState extends Equatable {
   @override
   List<Object?> get props => [];
@@ -30,7 +30,7 @@ class FavoritesError extends FavoritesState {
   List<Object?> get props => [message];
 }
 
-// 2. CUBIT
+// CUBIT
 class FavoritesCubit extends Cubit<FavoritesState> {
   final FavoritesRepository _repository;
 
@@ -68,10 +68,10 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       updatedFavorites.add(country); // Add if new
     }
 
-    // Step 1: Optimistic UI Update (Update screen instantly)
+    // Optimistic UI Update (Update screen instantly)
     emit(FavoritesLoaded(updatedFavorites));
 
-    // Step 2: Persistence
+    //  Persistence
     try {
       await _repository.saveFavorites(updatedFavorites);
     } catch (e) {

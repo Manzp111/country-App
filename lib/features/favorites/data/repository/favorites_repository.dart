@@ -3,29 +3,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../home/data/models/country_summary.dart';
 
 class FavoritesRepository {
+  final SharedPreferences _prefs;
   static const String _storageKey = 'favorite_countries_list';
 
+  FavoritesRepository(this._prefs);
+
   /// Saves the entire list of favorite countries to local storage
+  /// Requirement: Local Storage Persistence (User Story 4)
   Future<void> saveFavorites(List<CountrySummary> favorites) async {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      
-      // Convert the list of objects into a list of Map strings
+      // Convert the list of objects into a list of JSON strings
       final List<String> encodedList = favorites.map((country) {
         return jsonEncode(country.toJson());
       }).toList();
 
-      await prefs.setStringList(_storageKey, encodedList);
+      await _prefs.setStringList(_storageKey, encodedList);
     } catch (e) {
-      throw Exception("Failed to persist favorites locally.");
+      // Clean Architecture: Repositories handle data exceptions
+      throw Exception("Failed to persist favorites locally: $e");
     }
   }
 
   /// Loads favorites from local storage
-  Future<List<CountrySummary>> loadFavorites() async {
+  /// Returns an empty list if no favorites exist or if an error occurs
+  List<CountrySummary> loadFavorites() {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final List<String>? encodedList = prefs.getStringList(_storageKey);
+      final List<String>? encodedList = _prefs.getStringList(_storageKey);
 
       if (encodedList == null || encodedList.isEmpty) {
         return [];
@@ -36,14 +39,14 @@ class FavoritesRepository {
         return CountrySummary.fromJson(jsonDecode(item));
       }).toList();
     } catch (e) {
-      return []; // Return empty list if there's a corruption error
+      // If data is corrupted, return empty list to prevent app crash
+      return []; 
     }
   }
 
-  /// Helper to check if a specific country is favorited
-  /// Useful for the toggle logic in your View
-  Future<bool> isFavorite(String cca2) async {
-    final favorites = await loadFavorites();
+  /// Helper to check if a specific country is already in the favorites list
+  bool isFavorite(String cca2) {
+    final favorites = loadFavorites();
     return favorites.any((element) => element.cca2 == cca2);
   }
 }

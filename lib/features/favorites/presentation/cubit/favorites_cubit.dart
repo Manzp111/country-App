@@ -1,61 +1,82 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../../../home/data/models/country_summary.dart';
 import '../../data/repository/favorites_repository.dart';
+import '../../../home/data/models/country_summary.dart';
 
+// 1. STATES
 abstract class FavoritesState extends Equatable {
-  const FavoritesState();
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class FavoritesInitial extends FavoritesState {}
+
 class FavoritesLoading extends FavoritesState {}
+
 class FavoritesLoaded extends FavoritesState {
   final List<CountrySummary> favoriteCountries;
-  const FavoritesLoaded(this.favoriteCountries);
+
+  FavoritesLoaded(this.favoriteCountries);
+
   @override
-  List<Object> get props => [favoriteCountries];
+  List<Object?> get props => [favoriteCountries];
 }
 
+class FavoritesError extends FavoritesState {
+  final String message;
+  FavoritesError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+// 2. CUBIT
 class FavoritesCubit extends Cubit<FavoritesState> {
   final FavoritesRepository _repository;
+
   FavoritesCubit(this._repository) : super(FavoritesInitial());
 
-  Future<void> loadFavorites() async {
+  /// Renamed from initFavorites to loadFavorites to match main.dart
+  /// This loads data from SharedPreferences via the Repository
+  void loadFavorites() {
     emit(FavoritesLoading());
-    final favorites = await _repository.loadFavorites();
-    emit(FavoritesLoaded(favorites));
+    try {
+      final savedList = _repository.loadFavorites();
+      emit(FavoritesLoaded(savedList));
+    } catch (e) {
+      emit(FavoritesError("Failed to load your favorites."));
+    }
   }
 
-  /// New Toggle Logic
+  /// Toggle Favorite Logic
   Future<void> toggleFavorite(CountrySummary country) async {
-    // Ensure we have a loaded state to work with
-    if (state is! FavoritesLoaded) {
-      await loadFavorites();
+    List<CountrySummary> currentFavorites = [];
+
+    // If already loaded, grab the list. If not (Initial/Error), start fresh.
+    if (state is FavoritesLoaded) {
+      currentFavorites = (state as FavoritesLoaded).favoriteCountries;
     }
+
+    // Create new list to trigger Bloc state update (Immutability)
+    final updatedFavorites = List<CountrySummary>.from(currentFavorites);
     
-    if (state is FavoritesLoaded) {
-      final currentList = List<CountrySummary>.from((state as FavoritesLoaded).favoriteCountries);
-      final isExist = currentList.any((c) => c.cca2 == country.cca2);
+    final index = updatedFavorites.indexWhere((c) => c.cca2 == country.cca2);
 
-      if (isExist) {
-        currentList.removeWhere((c) => c.cca2 == country.cca2);
-      } else {
-        currentList.add(country);
-      }
-
-      await _repository.saveFavorites(currentList);
-      emit(FavoritesLoaded(currentList));
+    if (index >= 0) {
+      updatedFavorites.removeAt(index); // Remove if exists
+    } else {
+      updatedFavorites.add(country); // Add if new
     }
-  }
 
-  Future<void> removeFavorite(CountrySummary country) async {
-    if (state is FavoritesLoaded) {
-      final currentList = (state as FavoritesLoaded).favoriteCountries;
-      final updatedList = currentList.where((c) => c.cca2 != country.cca2).toList();
-      await _repository.saveFavorites(updatedList);
-      emit(FavoritesLoaded(updatedList));
+    // Step 1: Optimistic UI Update (Update screen instantly)
+    emit(FavoritesLoaded(updatedFavorites));
+
+    // Step 2: Persistence
+    try {
+      await _repository.saveFavorites(updatedFavorites);
+    } catch (e) {
+      // Revert if saving fails (Optional)
+      emit(FavoritesError("Could not save to local storage."));
     }
   }
 }

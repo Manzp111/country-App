@@ -1,72 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-// Core
-import 'core/network/api_client.dart';
+// Core & DI
+import 'core/di/injection.dart'; // Import your sl setup
 import 'core/theme/app_theme.dart';
 import 'core/widgets/main_navigation_shell.dart'; 
-
-// Repositories
-import 'features/home/data/repository/home_repository.dart';
-import 'features/country_detail/data/repository/country_detail_repository.dart';
-import 'features/favorites/data/repository/favorites_repository.dart';
 
 // Cubits
 import 'features/home/presentation/cubit/home_cubit.dart';
 import 'features/favorites/presentation/cubit/favorites_cubit.dart';
 
-void main() {
-  // 1. Initialize the ApiClient once
-  final apiClient = ApiClient();
+void main() async {
+  // 1. Ensure Flutter bindings are initialized for async setup
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 2. Run the GetIt initialization (this handles SharedPreferences, Dio, etc.)
+  await init(); 
   
-  runApp(CountriesApp(apiClient: apiClient));
+  runApp(const CountriesApp());
 }
 
 class CountriesApp extends StatelessWidget {
-  final ApiClient apiClient;
-
-  const CountriesApp({
-    super.key, 
-    required this.apiClient,
-  });
+  const CountriesApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MultiRepositoryProvider(
+    // We use MultiBlocProvider to make these available globally.
+    // Notice we no longer need MultiRepositoryProvider because 
+    // the Cubits get their Repositories directly from sl<T>()!
+    return MultiBlocProvider(
       providers: [
-        // 2. Pass the apiClient instance into the Repositories
-        RepositoryProvider<HomeRepository>(
-          create: (context) => HomeRepository(apiClient),
+        BlocProvider<HomeCubit>(
+          // Use sl() to get the instance registered in injection.dart
+          create: (context) => sl<HomeCubit>()..fetchCountries(),
         ),
-        RepositoryProvider<CountryDetailRepository>(
-          create: (context) => CountryDetailRepository(apiClient),
-        ),
-        // Favorites uses SharedPreferences, so it doesn't need the network client
-        RepositoryProvider<FavoritesRepository>(
-          create: (context) => FavoritesRepository(),
+        BlocProvider<FavoritesCubit>(
+          // Use sl() to get the instance registered in injection.dart
+          create: (context) => sl<FavoritesCubit>()..loadFavorites(),
         ),
       ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<HomeCubit>(
-            create: (context) => HomeCubit(
-              context.read<HomeRepository>(),
-            )..fetchCountries(),
-          ),
-          BlocProvider<FavoritesCubit>(
-            create: (context) => FavoritesCubit(
-              context.read<FavoritesRepository>(),
-            )..loadFavorites(),
-          ),
-        ],
-        child: MaterialApp(
-          title: 'Countries App',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,   // Using your new core theme
-          darkTheme: AppTheme.darkTheme, // Using your new core theme
-          themeMode: ThemeMode.system,
-          home: const MainNavigationShell(), 
-        ),
+      child: MaterialApp(
+        title: 'Countries App',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system, // Requirement: Support Dark Mode
+        home: const MainNavigationShell(), 
       ),
     );
   }

@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import '../../../../core/utils/debounce.dart';
 
-class CountrySearchWidget extends StatelessWidget {
+class CountrySearchWidget extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
-  
-  final Debouncer _debouncer = Debouncer(milliseconds: 500);
 
-  CountrySearchWidget({
+  const CountrySearchWidget({
     super.key,
     required this.controller,
     required this.onChanged,
   });
+
+  @override
+  State<CountrySearchWidget> createState() => _CountrySearchWidgetState();
+}
+
+class _CountrySearchWidgetState extends State<CountrySearchWidget> {
+  // We define the debouncer here so it survives widget rebuilds
+  final Debouncer _debouncer = Debouncer(milliseconds: 500);
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +31,11 @@ class CountrySearchWidget extends StatelessWidget {
         height: 48,
         child: Row(
           children: [
-            /// 1. SEARCH ICON CONTAINER (Width: 40)
+            /// 1. SEARCH ICON CONTAINER
             Container(
               width: 40,
               height: 48,
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: 12),
               decoration: const BoxDecoration(
                 color: Color(0xFFF2F2F5),
                 borderRadius: BorderRadius.only(
@@ -37,62 +43,66 @@ class CountrySearchWidget extends StatelessWidget {
                   bottomLeft: Radius.circular(12),
                 ),
               ),
-              child: const Center(
-                child: Icon(
-                  Icons.search,
-                  size: 24,
-                  color: Color(0xFF6B7582),
-                ),
+              child: const Icon(
+                Icons.search,
+                size: 20,
+                color: Color(0xFF6B7582),
               ),
             ),
 
-            /// 2. INPUT CONTAINER (Width: 318)
-            Container(
-              width: 318,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF2F2F5),
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(12),
-                  bottomRight: Radius.circular(12),
-                ),
-              ),
-              child: TextField(
-                controller: controller,
-                onChanged: (value) {
-                  _debouncer.run(() => onChanged(value));
-                },
-                style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 16,
-                  color: Color(0xFF121417),
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Search countries',
-                  hintStyle: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontWeight: FontWeight.w400,
-                    fontSize: 16,
-                    color: Color(0xFF6B7582),
+            /// 2. INPUT CONTAINER
+            Expanded(
+              child: Container(
+                height: 48,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF2F2F5),
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(12),
+                    bottomRight: Radius.circular(12),
                   ),
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                  
-                  /// THE CLEAR ICON (24x24 as per Figma)
-                  suffixIcon: controller.text.isNotEmpty 
-                    ? IconButton(
-                        icon: const Icon(
-                          Icons.cancel_outlined, // The cross icon
-                          size: 24,
-                          color: Color(0xFF6B7582),
-                        ),
-                        onPressed: () {
-                          controller.clear();
-                          onChanged(""); // Reset the search results in Cubit
-                        },
-                      )
-                    : null,
+                ),
+                child: TextField(
+                  controller: widget.controller,
+                  onChanged: (value) {
+                    // Logic: Wait 500ms before triggering the API call
+                    _debouncer.run(() => widget.onChanged(value));
+                    // Rebuild to show/hide the clear icon immediately
+                    setState(() {});
+                  },
+                  style: const TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 16,
+                    color: Color(0xFF121417),
+                  ),
+                  decoration: InputDecoration(
+                    // Requirement: Hint must be exactly "Search for a country"
+                    hintText: 'Search for a country',
+                    hintStyle: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontWeight: FontWeight.w400,
+                      fontSize: 16,
+                      color: Color(0xFF6B7582),
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                    
+                    /// THE CLEAR ICON
+                    suffixIcon: widget.controller.text.isNotEmpty 
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.cancel_outlined,
+                            size: 20,
+                            color: Color(0xFF6B7582),
+                          ),
+                          onPressed: () {
+                            widget.controller.clear();
+                            widget.onChanged(""); 
+                            setState(() {});
+                          },
+                        )
+                      : null,
+                  ),
                 ),
               ),
             ),

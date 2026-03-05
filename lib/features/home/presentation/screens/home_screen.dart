@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../widgets/bottom_nav.dart';
-import '../widgets/search_widget.dart'; // Verified name
-import '../widgets/country_widget.dart'; // The 47px Header
-import '../widgets/countries_list_widget.dart'; // The 80px row list
+import '../widgets/search_widget.dart'; 
+import '../widgets/country_widget.dart'; 
+import '../widgets/countries_list_widget.dart'; 
+import '../widgets/home_shimmer.dart'; 
 import '../cubit/home_cubit.dart';
+import '../widgets/search_empty_state.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,7 +15,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -26,81 +26,90 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Figma: background: #FFFFFF; width: 390; height: 1018;
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: Colors.white,
       body: SafeArea(
-        bottom: false, // BottomNav handles its own padding/spacer
-        child: Column(
-          children: [
-            /// 1. MAIN CONTENT AREA (Figma Height: 923)
-            Expanded(
-              child: Container(
-                width: 390,
-                color: Colors.white,
-                child: IndexedStack(
-                  index: _currentIndex,
-                  children: [
-                    _buildHomeContent(),
-                    const Center(child: Text("Favorites View")),
-                  ],
-                ),
-              ),
-            ),
+        child: BlocBuilder<HomeCubit, HomeState>(
+          builder: (context, state) {
+            return Column(
+              children: [
+                //  HEADER 
+                const CountryHeader(),
 
-            
-           
-          ],
+                //  SEARCH BAR 
+                CountrySearchWidget(
+                  controller: _searchController,
+                  onChanged: (value) {
+                    context.read<HomeCubit>().searchCountries(value);
+                  },
+                ),
+
+                // CONTENT AREA
+                Expanded(
+                  child: _buildBody(state),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildHomeContent() {
-    return BlocBuilder<HomeCubit, HomeState>(
-      builder: (context, state) {
-        // Full screen loading for initial fetch
-        if (state is HomeLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
+  Widget _buildBody(HomeState state) {
+    // LOADING STATE
+    if (state is HomeLoading) {
+      return const HomeShimmer();
+    }
 
-        // Error handling
-        if (state is HomeError) {
-          return Center(child: Text(state.message));
-        }
-
-        // Logic for Loaded State
-        if (state is HomeLoaded) {
-          return Column(
+    // ERROR STATE
+    if (state is HomeError) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // HEADER WIDGET (Height: 47)
-              const ContentHeader(),
-
-              // SEARCH WIDGET (Height: 76)
-              CountrySearchWidget(
-                controller: _searchController,
-                onChanged: (value) {
-                  setState(() {});
-                  context.read<HomeCubit>().searchCountries(value);
-                },
+              const Icon(Icons.error_outline, color: Colors.red, size: 48),
+              const SizedBox(height: 16),
+              Text(
+                state.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16, color: Color(0xFF61758A)),
               ),
-
-              // COUNTRY LIST WIDGET (Scrollable)
-              // This expands to fill the remainder of the 923px content area
-              Expanded(
-                child: CountryListView(
-                  countries: state.countries,
-                  isLoadingMore: state.isLoadingMore,
-                  onLoadMore: () {
-                    context.read<HomeCubit>().loadMore();
-                  },
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: () => context.read<HomeCubit>().fetchCountries(),
+                icon: const Icon(Icons.refresh),
+                label: const Text("Retry"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF121417),
+                  foregroundColor: Colors.white,
                 ),
               ),
             ],
-          );
-        }
+          ),
+        ),
+      );
+    }
 
-        return const SizedBox.shrink();
-      },
-    );
+    // LOAD STATE
+    if (state is HomeLoaded) {
+      // if (state.countries.isEmpty) {
+      //   return const Center(child: Text("No countries found."));
+      // }
+    if (state.countries.isEmpty) {
+    return const SearchEmptyState();
+  }
+
+      return CountryListView(
+        countries: state.countries,
+        isLoadingMore: state.isLoadingMore,
+        onLoadMore: () {
+          context.read<HomeCubit>().loadMore();
+        },
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }

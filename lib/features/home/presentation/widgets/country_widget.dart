@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ContentHeader extends StatelessWidget {
-  const ContentHeader({super.key});
+class CountryHeader extends StatelessWidget {
+  const CountryHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,22 +25,20 @@ class ContentHeader extends StatelessWidget {
           SizedBox(
             width: 349,
             height: 23,
-            child: Text(
-              'Countries', // Based on your previous context
-              textAlign: TextAlign.center, // As per your Figma spec
-              style: const TextStyle(
+            child: const Text(
+              'Countries', 
+              textAlign: TextAlign.center, 
+              style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
-                fontWeight: FontWeight.w700, // Bold
+                fontWeight: FontWeight.w700, 
                 fontSize: 18,
-                height: 23 / 18, // line-height: 23px
+                height: 23 / 18, 
                 letterSpacing: 0,
-                color: Color(0xFF121417), // Using the background hex as text color
+                color: Color(0xFF121417), 
               ),
             ),
           ),
           
-          /// Space for "space-between" logic 
-          /// (Matches Figma's 390 width minus padding and 349 text width)
           const SizedBox.shrink(),
         ],
       ),

@@ -117,7 +117,7 @@ lib/
 │   │   │   └── screens/
 │   │   │       └── favorites_screen.dart
 │   │   └── widgets/
-
+```
 
 ---
 

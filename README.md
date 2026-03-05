@@ -65,44 +65,58 @@ This improves the overall user experience.
 The project follows a **Feature-Based Clean Architecture** approach.
 
 This structure keeps the code modular and easy to maintain.
+
+
+```text
 lib/
 ├── core/
-│ ├── network/
-│ │ ├── api_client.dart # HTTP client
-│ ├── utils/
-│ │ ├── debounce.dart # Search debounce utility
-│ └── widgets/
-│    ├── manin_navigation_shell.dart 
-│ 
-│ 
+│   ├── network/
+│   │   └── api_client.dart           # HTTP client
+│   ├── utils/
+│   │   └── debounce.dart             # Search debounce utility
+│   └── widgets/
+│       ├── country_list_tile.dart
+│       ├── search_input.dart
+│       └── loading_indicator.dart
 │
 ├── features/
-│ ├── home/
-│ │ ├── data/
-│ │ │ ├── models/
-│ │ │ │ └── country_summary.dart
-│ │ │ └── repository/home_repository.dart
-│ │ ├── presentation/
-│ │ │ ├── cubit/home_cubit.dart
-│ │ │ └── screens/home_screen.dart
-│ │ └── widgets/
-│ │ └── countries_list_widget.dart
+│   ├── home/
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   │   └── country_summary.dart
+│   │   │   └── repository/
+│   │   │       └── home_repository.dart
+│   │   ├── presentation/
+│   │   │   ├── cubit/
+│   │   │   │   └── home_cubit.dart
+│   │   │   └── screens/
+│   │   │       └── home_screen.dart
+│   │   └── widgets/
+│   │       └── countries_list_widget.dart
 │
-│ ├── country_detail/
-│ │ ├── data/
-│ │ │ ├── models/country_detail_model.dart
-│ │ │ └── repository/country_detail_repository.dart
-│ │ ├── presentation/
-│ │ │ ├── cubit/country_detail_cubit.dart
-│ │ │ └── screens/country_detail_screen.dart
-│ │ └── widgets/
+│   ├── country_detail/
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   │   └── country_detail_model.dart
+│   │   │   └── repository/
+│   │   │       └── country_detail_repository.dart
+│   │   ├── presentation/
+│   │   │   ├── cubit/
+│   │   │   │   └── country_detail_cubit.dart
+│   │   │   └── screens/
+│   │   │       └── country_detail_screen.dart
+│   │   └── widgets/
 │
-│ ├── favorites/
-│ │ ├── data/repository/favorites_repository.dart
-│ │ ├── presentation/
-│ │ │ ├── cubit/favorites_cubit.dart
-│ │ │ └── screens/favorites_screen.dart
-│ │ └── widgets/
+│   ├── favorites/
+│   │   ├── data/
+│   │   │   └── repository/
+│   │   │       └── favorites_repository.dart
+│   │   ├── presentation/
+│   │   │   ├── cubit/
+│   │   │   │   └── favorites_cubit.dart
+│   │   │   └── screens/
+│   │   │       └── favorites_screen.dart
+│   │   └── widgets/
 
 
 ---
@@ -181,7 +195,7 @@ Favorites are stored as serialized **CountrySummary** objects.
 ### 1. Clone the repository
 
 
-git clone https://github.com/Manzp111/countries_app.git
+git clone https://github.com/Manzp111/country-App.git
 
 
 ### 2. Navigate to the project
